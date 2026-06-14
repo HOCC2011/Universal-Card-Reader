@@ -24,7 +24,6 @@ public class TangoRead extends AppCompatActivity {
     TextView DetailedInfo;
     String CardNo;
     String balanceString;
-    int cardType = 0; // 0 = Mifare, 1 = HCE
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -60,34 +59,37 @@ public class TangoRead extends AppCompatActivity {
         try {
             isoDep.connect();
 
-            byte[] DesfireSelect = new byte[]{(byte) 0x5A, (byte) 0x86, 0x42, 0x00}; // 3-byte AID (DESFire style)
-            byte[] HCESelect = new byte[]{(byte) 0x00, (byte) 0xA4, 0x04, 0x00, (byte) 0x05, (byte) 0xF0, 0x00, (byte) 0x86, 0x42, 0x00}; // 5-byte AID (Android HCE style)
+            byte[] AppletSelect = new byte[]{(byte) 0x00, (byte) 0xA4, 0x04, 0x00, (byte) 0x05, (byte) 0xF0, 0x00, (byte) 0x86, 0x42, 0x00};
 
-            byte[] responseApplication1 = isoDep.transceive(DesfireSelect);
+            byte[] responseApplication1 = isoDep.transceive(AppletSelect);
             String Application1RawData = bytesToHex(responseApplication1);
-            // DESFire card detected
-            if (Application1RawData.equals("00")) { //To be changed
-                DetailedInfoString.append("Application 1 Reply Code:\n").append(Application1RawData).append("\n\nDESFire card detected!");
-                DetailedInfo.setText(DetailedInfoString.toString());
-                Log.d("NFC", "DESFire card detected!");
-                cardType = 0;
-                DESFireReadFile1(isoDep);
-            } else { // Else check for HCE Card
-                responseApplication1 = isoDep.transceive(HCESelect);
-                Application1RawData = bytesToHex(responseApplication1);
-                Log.d("TAG", Application1RawData);
-                if (Application1RawData.endsWith("8C")) { // HCE card detected
-                    DetailedInfoString.append("Application 1 Raw Data:\n").append(Application1RawData).append("\n\nHCE card detected!");
-                    DetailedInfo.setText(DetailedInfoString.toString());
-                    Log.d("NFC", "HCE card detected!");
-                    cardType = 1;
-                    DetailedInfo.setText(DetailedInfoString.toString());
-                    HCECardReadApplication1WithoutFetching(responseApplication1);
-                    HCECardReadFinish(isoDep);
-                } else { // Can't open applications in either way
-                    DetailedInfoString.append("This is not a Tango card");
-                    DetailedInfo.setText(DetailedInfoString.toString());
+            DetailedInfoString.append("Application 1 Raw Data:\n").append(Application1RawData);
+            DetailedInfo.setText(DetailedInfoString.toString());
+
+            if (Application1RawData.endsWith("90 00") && responseApplication1.length >= 38) {
+                DetailedInfoString.append("\n\nApplet card detected!");
+                DetailedInfo.setText(DetailedInfoString);
+                CardNo = bytesToHex(Arrays.copyOfRange(responseApplication1, 4, 10)).replace(" ", "");
+                Log.d("CardNo", CardNo);
+                balanceString = bytesToHex(Arrays.copyOfRange(responseApplication1, 1, 4)).replace(" ", "");
+                if (balanceString.equals("86A000")) {
+                    Log.d("Account type: ", "Online (Tango Account)");
+                    DetailedInfoString.append("\n\nThis card is linked with a Tango Wallet account." + "\n\nCard No.: " + CardNo);
+                } else if (balanceString.equals("86AB00")) {
+                    Log.d("Account type: ", "Online (Other Payment Method)");
+                    DetailedInfoString.append("\n\nThis card is linked to an external payment service provider." + "\n\nCard No.: " + CardNo);
+                } else {
+                    DetailedInfoString.append("\n\nCard No.: " + CardNo).append("\n\nBalance: $" + CalculateBalance(balanceString));
+                    balance_text.setText("$" + CalculateBalance(balanceString));
                 }
+                ReadFinish(isoDep);
+
+                DetailedInfo.setText(DetailedInfoString);
+
+                isoDep.close();
+            } else {
+                DetailedInfoString.append("\n\nThis is not a Tango card");
+                DetailedInfo.setText(DetailedInfoString);
             }
         } catch (IOException e) {
             Log.e("Error", "Error reading card", e);
@@ -125,65 +127,12 @@ public class TangoRead extends AppCompatActivity {
     }
 
     /*------------Data Processing Methods------------ */
-    private void DESFireReadFile1 (IsoDep isoDep) {
+    private void ReadFinish(IsoDep isoDep) {
         try {
-            byte[] ReadFile1Command = new byte[] {
-                    (byte) 0xBD,
-                    (byte) 0x01,
-                    (byte) 0x00, (byte) 0x00, (byte) 0x00,
-                    (byte) 0x09, (byte) 0x00, (byte) 0x00
-            };
-            byte[] ReadFile1Response = isoDep.transceive(ReadFile1Command);
-            Log.d("ReadFile1Response", bytesToHex(ReadFile1Response));
-            DetailedInfoString.append("\n\nRead File1 Response:\n").append(bytesToHex(ReadFile1Response));
-            balanceString = bytesToHex(Arrays.copyOfRange(ReadFile1Response, 1, 4)).replace(" ", "");
-            DetailedInfoString.append("\n\nCard No.:\n" + bytesToHex(Arrays.copyOfRange(ReadFile1Response, 4, ReadFile1Response.length)).replace(" ", ""));
-            DetailedInfo.setText(DetailedInfoString.toString());
-            if (balanceString.equals("86A000")) {
-                Log.d("Account type: ", "Online (Tango Account)");
-                DetailedInfoString.append("\n\nAccount type: Online (Tango Account)");
-                DetailedInfo.setText(DetailedInfoString.toString());
-            } else if (balanceString.equals("86AB00")) {
-                Log.d("Account type: ", "Online (Other Payment Method)");
-                DetailedInfoString.append("\n\nAccount type: Online (Other Payment Method)");
-                DetailedInfo.setText(DetailedInfoString.toString());
-            } else {
-                DetailedInfoString.append("\n\nBalance: $" + CalculateBalance(balanceString));
-                DetailedInfo.setText(DetailedInfoString.toString());
-                balance_text.setText("$" + CalculateBalance(balanceString));
-            }
-        } catch (IOException e) {
-            Log.e("Error", "Error reading card", e);
-            DetailedInfoString.append("\n\nError communicating with card: ").append(e.getMessage());
-        }
-    }
-    private void HCECardReadApplication1WithoutFetching (byte[] responseApplication1) {
-        String balanceStringFromCard = bytesToHex(Arrays.copyOfRange(responseApplication1, 1, 4)).replace(" ", "");
-        DetailedInfoString.append("\n\nCard No.: " + bytesToHex(Arrays.copyOfRange(responseApplication1, 4, 10)).replace(" ", ""));
-        DetailedInfo.setText(DetailedInfoString.toString());
-        if (balanceStringFromCard.equals("86A000")) {
-            Log.d("Account type: ", "Online (Tango Account)");
-            DetailedInfoString.append("\n\nAccount type: Online (Tango Account)");
-            DetailedInfo.setText(DetailedInfoString.toString());
-        } else if (balanceStringFromCard.equals("86AB00")) {
-            Log.d("Account type: ", "Online (Other Payment Method)");
-            DetailedInfoString.append("\n\nAccount type: Online (Other Payment Method)");
-            DetailedInfo.setText(DetailedInfoString.toString());
-        } else {
-            DetailedInfoString.append("\n\nBalance: $" + CalculateBalance(balanceStringFromCard));
-            DetailedInfo.setText(DetailedInfoString.toString());
-            balance_text.setText("$" + CalculateBalance(balanceStringFromCard));
-        }
-    }
-    private  void HCECardReadFinish(IsoDep isoDep) {
-        try {
-            byte[] header = new byte[]{(byte) 0x86, 0x75};
+            byte[] header = new byte[]{(byte) 0x86, (byte) 0x80};
             isoDep.transceive(header);
-            DetailedInfoString.append("\n\nSuccessfully transceived the end command!");
-            DetailedInfo.setText(DetailedInfoString.toString());
         } catch (IOException e) {
             Log.e("Error", "Error reading card", e);
-            DetailedInfoString.append("\n\nError transceiving the end command. ").append(e.getMessage());
         }
     }
     public double CalculateBalance (String balanceString){

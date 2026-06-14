@@ -59,11 +59,6 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, EasyCardRead.class);
             startActivity(intent);
         });
-        if (prefs.getBoolean("EasyCard", true) == true) {
-            EasyCard.setVisibility(View.VISIBLE);
-        } else {
-            EasyCard.setVisibility(View.GONE);
-        }
         Tango = findViewById(R.id.Tango);
         Tango.setOnClickListener(View -> {
             Intent intent = new Intent(MainActivity.this, TangoRead.class);
