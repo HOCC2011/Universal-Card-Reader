@@ -9,6 +9,7 @@ import android.nfc.tech.IsoDep;
 import android.nfc.tech.MifareClassic;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,6 +21,7 @@ public class EasyCardRead extends AppCompatActivity {
     private NfcAdapter nfcAdapter;
     private TextView detailed_info;
     private TextView balance;
+    private TextView title;
     private ImageView back;
     private ImageView keySettings;
     StringBuilder detailed_info_string;
@@ -29,7 +31,10 @@ public class EasyCardRead extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_easy_card_read);
+        setContentView(R.layout.activity_generic_read);
+        title = findViewById(R.id.title);
+        title.setText("EasyCard");
+
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         detailed_info = findViewById(R.id.DetailedInfo);
         back = findViewById(R.id.back);
@@ -38,6 +43,7 @@ public class EasyCardRead extends AppCompatActivity {
             startActivity(intent);
         });
         keySettings = findViewById(R.id.keySettings);
+        keySettings.setVisibility(View.VISIBLE);
         keySettings.setOnClickListener(View -> {
             Intent intent = new Intent(EasyCardRead.this, EasyCardKeySettings.class);
             startActivity(intent);

@@ -68,6 +68,18 @@
                 android:background="@drawable/background"/>
 
             <TextView
+                android:id="@+id/AO"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Read Android Octopus Data"
+                android:textColor="@color/bg_color"
+                android:fontFamily="@font/font"
+                android:textSize="20dp"
+                android:layout_marginTop="16dp"
+                android:padding="16dp"
+                android:background="@drawable/background"/>
+
+            <TextView
                 android:id="@+id/Tunion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

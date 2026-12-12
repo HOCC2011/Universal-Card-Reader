@@ -22,6 +22,7 @@ public class TangoRead extends AppCompatActivity {
     ImageView back;
     StringBuilder DetailedInfoString;
     TextView DetailedInfo;
+    TextView title;
     String CardNo;
     String balanceString;
 
@@ -30,7 +31,9 @@ public class TangoRead extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_tango_read);
+        setContentView(R.layout.activity_generic_read);
+        title = findViewById(R.id.title);
+        title.setText("Tango");
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         DetailedInfo = findViewById(R.id.DetailedInfo);
         back = findViewById(R.id.back);

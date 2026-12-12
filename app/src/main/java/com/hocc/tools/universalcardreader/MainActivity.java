@@ -22,6 +22,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     TextView Octopus;
+    TextView AO;
     TextView Tunion;
     TextView MPass;
     TextView EasyCard;
@@ -39,6 +40,16 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, OctopusRead.class);
             startActivity(intent);
         });
+        AO = findViewById(R.id.AO);
+        AO.setOnClickListener(View -> {
+            Intent intent = new Intent(MainActivity.this, AORead.class);
+            startActivity(intent);
+        });
+        if (prefs.getBoolean("AO", false) == true) {
+            AO.setVisibility(View.VISIBLE);
+        } else {
+            AO.setVisibility(View.GONE);
+        }
         Tunion = findViewById(R.id.Tunion);
         Tunion.setOnClickListener(View -> {
             Intent intent = new Intent(MainActivity.this, TunionRead.class);

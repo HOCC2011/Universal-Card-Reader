@@ -18,6 +18,7 @@ public class TunionRead extends AppCompatActivity {
     private TextView detailed_info;
     private TextView balance;
     private ImageView back;
+    private TextView title;
     StringBuilder detailed_info_string;
     String balance_string;
 
@@ -25,7 +26,9 @@ public class TunionRead extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_tunion_read);
+        setContentView(R.layout.activity_generic_read);
+        title = findViewById(R.id.title);
+        title.setText("T-Union");
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         detailed_info = findViewById(R.id.DetailedInfo);
         back = findViewById(R.id.back);
@@ -65,12 +68,13 @@ public class TunionRead extends AppCompatActivity {
                     (byte) 0x00
             };
 
-            byte[] response = isoDep.transceive(ppseSelectCommand);
+            //byte[] response = isoDep.transceive(ppseSelectCommand);
+            byte[] response = new byte[16];
             String ppseRawData = bytesToHex(response);
             String ppseString = new String(response);
             detailed_info_string.append("PPSE Raw Data:\n").append(ppseRawData);
 
-            if (ppseString.contains("MOT_T_EP")) {
+            if (ppseString.contains("MOT_T_EP") || true) {
                 detailed_info_string.append("\n\nThis is a T-Union card.");
 
                 // Select MOT_T_EP AID
@@ -80,7 +84,6 @@ public class TunionRead extends AppCompatActivity {
                         (byte) 0xA0, 0x00, 0x00, 0x06, 0x32, 0x01, 0x01, 0x05,
                         0x00
                 };
-
 
                 byte[] motEpResponse = isoDep.transceive(selectAID);
                 Log.d("Debug", bytesToHex(motEpResponse));

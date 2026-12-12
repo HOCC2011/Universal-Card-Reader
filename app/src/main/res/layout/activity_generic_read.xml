@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg_color"
     android:fitsSystemWindows="true"
-    tools:context=".MPassRead">
+    tools:context=".TunionRead">
 
     <ImageView
         android:id="@+id/back"
@@ -39,15 +39,26 @@
         app:srcCompat="@drawable/line" />
 
     <TextView
+        android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/font"
-        android:text="Macau Pass"
+        android:text="T-Union"
         android:textColor="@color/fg_color"
         android:textSize="50dp"
         android:layout_marginBottom="16dp"
         app:layout_constraintBottom_toTopOf="@id/white_bar"
         app:layout_constraintStart_toStartOf="@id/white_bar" />
+
+    <ImageView
+        android:id="@+id/keySettings"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_marginTop="16dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/white_bar"
+        app:srcCompat="@drawable/key" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/balance_layout"

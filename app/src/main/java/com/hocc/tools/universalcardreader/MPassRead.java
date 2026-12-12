@@ -18,6 +18,7 @@ public class MPassRead extends AppCompatActivity {
     private TextView detailed_info;
     private TextView balance;
     private ImageView back;
+    private TextView title;
     StringBuilder detailed_info_string;
     String balance_string;
 
@@ -25,7 +26,9 @@ public class MPassRead extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_mpass_read);
+        setContentView(R.layout.activity_generic_read);
+        title = findViewById(R.id.title);
+        title.setText("Macau Pass");
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         detailed_info = findViewById(R.id.DetailedInfo);
         back = findViewById(R.id.back);
